@@ -13,10 +13,11 @@ This repository contains a static personal blog/website generated using [Hugo](h
 - **Task Runner:** Uses [Task](https://taskfile.dev/) (`Taskfile.yml`) to manage common operations.
 
 ## Essential Commands (via Taskfile)
-Instead of running raw `hugo` commands, this project uses `task` for operations:
-- **Run local server:** `task serve` (runs `hugo server --buildDrafts --buildFuture --disableFastRender`)
-- **Build site:** `task build` (builds the site for production with `--gc --minify`)
-- **Create new post:** `task new posts/title-of-post.md` (creates a new markdown file)
+Instead of running raw `hugo` or `git submodule` commands, this project uses `task` for operations:
+- **Run local dev server:** `task serve` (or plain `task`, the default task; runs `hugo server --buildDrafts --buildFuture --disableFastRender` in `development` environment on `http://localhost:1313/`)
+- **Build site for production:** `task build` (builds with `--gc --minify --environment production --destination public`)
+- **Update theme submodule:** `task submodule.refresh` (runs `git submodule update --remote` to pull the latest `themes/PaperMod`)
+- **Create new post:** `task new -- posts/title-of-post.md` (prompts for confirmation, then runs `hugo new content`)
 - **Clean build artifacts:** `task clean` (removes `public/` and `resources/_gen`)
 
 ## Code Organization and Conventions
@@ -30,14 +31,18 @@ Instead of running raw `hugo` commands, this project uses `task` for operations:
     - /YYYY/MM/DD/legacy-path
   ```
 - **Drafts:** Set `draft = true` (TOML) or `draft: true` (YAML) in the frontmatter to prevent a post from being published.
-- **Tool Versions:** The project uses `hugo 0.157.0`, `task`, and `python` as specified in `.tool-versions` (managed via tools like `asdf` or `mise`).
+- **Tool Versions:** The project pins `hugo`, `task`, and `python` in `.tool-versions` (managed via `asdf` or `mise`; run `asdf install` after bumping versions). Keep `HUGO_VERSION` in `.github/workflows/hugo.yaml` in sync with `.tool-versions` (CI runs `hugo build` directly and does not use `task`).
 - **Scripting:** When running or creating scripts to automate tasks in the repository, use either standard bash/shell commands or the `python` version explicitly made available in `.tool-versions`.
 
 ## Testing Approach
-- To test changes or formatting, run `task serve` locally and view the generated pages. Ensure there are no broken links and that the markdown renders correctly with the `PaperMod` theme.
-- The `hugo` CLI provides immediate feedback on template or syntax errors when running the server or building.
+- Run `task serve` (in the background when inspecting via browser) and open `http://localhost:1313/` to verify layout, styling, dark/light/auto mode, and links.
+- Run `task build` to verify a clean production build with zero template or syntax errors. Note that `task serve` serves from `public/` on disk, so running `task build` while `task serve` is running overwrites `public/` with production URLs; run `task clean` before starting `task serve` after a production build, and restart `task serve` if changes to cached partials (`extend_head.html`, `extend_footer.html`) do not refresh live.
 
 ## Gotchas and Important Patterns
 - **Features enabled:** The site supports Math rendering (via Goldmark passthrough), has a search feature powered by fuse.js (requires JSON output format), and generates an `llms.txt` file for LLM scraping.
-- **PaperMod Customization:** If modifying the theme, prefer using Hugo's overlay mechanism by placing files in `layouts/` or `assets/` at the root, rather than modifying files inside `themes/PaperMod/` directly (since it's a git submodule).
-- **Submodules:** The theme is tracked via Git submodules (`.gitmodules`). Don't commit directly to the submodule folder.
+- **PaperMod Customization:** Prefer Hugo's overlay mechanism over editing `themes/PaperMod/` directly:
+  - Extension hooks (safe across theme updates): `assets/css/extended/custom.css`, `layouts/partials/extend_head.html`, and `layouts/partials/extend_footer.html`.
+  - Full template overrides (shadow upstream files): `layouts/partials/header.html` (check its top comment for the synced PaperMod commit and divergence details) and `layouts/_default/terms.html`. Whenever you update the submodule with `task submodule.refresh`, diff these against `themes/PaperMod/` and merge any upstream fixes directly in those files.
+  - Theme mode (`light` / `dark` / `auto`, default `auto`) is persisted in `localStorage` under `pref-theme` (`html[data-theme-mode]` and `html[data-theme]`).
+  - Color palettes (PaperMod Default + 10 complementary 3-color palettes + 3 color-blindness palettes `PRO`/`DEU`/`TRI`, each with Light and Dark variants) are defined in `assets/css/extended/custom.css` and persisted in `localStorage` under `pref-palette` (`html[data-palette]`), cycled via `#palette-toggle` in the header.
+- **Submodules:** The theme is tracked via Git submodules (`.gitmodules`). Use `task submodule.refresh` to update it, and don't commit directly inside `themes/PaperMod/`.
