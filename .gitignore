@@ -49,3 +49,7 @@ Temporary Items
 
 ### Taskfile ###
 .task/
+
+### JetBrains ###
+.idea/
+.iws
