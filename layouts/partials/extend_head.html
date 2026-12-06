@@ -1,3 +1,52 @@
+{{- if (not site.Params.disableThemeToggle) }}
+<noscript>
+    <style>
+        #palette-toggle {
+            display: none;
+        }
+    </style>
+</noscript>
+<script>
+    (function () {
+        var html = document.documentElement;
+        var mode = "auto";
+        var palette = "default";
+        var validPalettes = {
+            "default": true,
+            "butterbeer-slate": true,
+            "terracotta-teal": true,
+            "cobalt-marigold": true,
+            "forest-copper": true,
+            "espresso-sage": true,
+            "indigo-coral": true,
+            "burgundy-olive": true,
+            "teal-amber": true,
+            "plum-ochre": true,
+            "fjord-rust": true,
+            "cb-protan": true,
+            "cb-deutan": true,
+            "cb-tritan": true
+        };
+        try {
+            var storedMode = localStorage.getItem("pref-theme");
+            if (storedMode === "light" || storedMode === "dark" || storedMode === "auto") {
+                mode = storedMode;
+            }
+            var storedPalette = localStorage.getItem("pref-palette");
+            if (storedPalette && validPalettes[storedPalette]) {
+                palette = storedPalette;
+            }
+        } catch (e) {}
+        html.dataset.themeMode = mode;
+        if (mode === "auto") {
+            html.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        } else {
+            html.dataset.theme = mode;
+        }
+        html.dataset.palette = palette;
+    })();
+</script>
+{{- end }}
 {{ if .Param "math" }}
   {{ partialCached "math.html" . }}
 {{ end }}

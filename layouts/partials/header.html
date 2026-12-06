@@ -1,0 +1,162 @@
+{{- /*
+  Full Hugo template override of: themes/PaperMod/layouts/_partials/header.html
+  Last synced with PaperMod commit: 11811969
+
+  Only divergence from upstream:
+    - Inside `.logo-switches` (`not site.Params.disableThemeToggle`):
+      1. `#theme-toggle` SVG replaced with a 3-state Light/Dark/Auto icon (Sun/Moon + bottom-left `A` badge).
+      2. `#palette-toggle` button added next to it (rounded 3-stripe swatch + PRO/DEU/TRI CVD labels).
+
+  On PaperMod update (`task submodule.refresh`), check upstream changes with:
+    git -C themes/PaperMod diff 11811969..HEAD -- layouts/_partials/header.html
+  Merge any upstream edits here, keeping the `.logo-switches` buttons intact, then update the commit hash above.
+*/ -}}
+<header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            {{- $label_text := (site.Params.label.text | default site.Title) }}
+            {{- if site.Title }}
+            <a href="{{ "" | absLangURL }}" accesskey="h" title="{{ $label_text }} (Alt + H)">
+                {{- if site.Params.label.icon }}
+                {{- $img := resources.Get site.Params.label.icon }}
+                {{- if $img }}
+                    {{- $processableFormats := (slice "jpg" "jpeg" "png" "tif" "bmp" "gif" "webp") -}}
+                    {{- $prod := (hugo.IsProduction | or (eq site.Params.env "production")) }}
+                    {{- if and (in $processableFormats $img.MediaType.SubType) (eq $prod true)}}
+                        {{- if site.Params.label.iconHeight }}
+                            {{- $img = $img.Resize (printf "x%d" site.Params.label.iconHeight) }}
+                        {{ else }}
+                            {{- $img = $img.Resize "x30" }}
+                        {{- end }}
+                    {{- end }}
+                    <img src="{{ $img.Permalink }}" alt=""
+                        height="{{- site.Params.label.iconHeight | default "30" -}}">
+                {{- else }}
+                <img src="{{- site.Params.label.icon | absURL -}}" alt=""
+                    height="{{- site.Params.label.iconHeight | default "30" -}}">
+                {{- end -}}
+                {{- else if hasPrefix site.Params.label.iconSVG "<svg" }}
+                    {{ site.Params.label.iconSVG | safeHTML }}
+                {{- end -}}
+                {{- $label_text -}}
+            </a>
+            {{- end }}
+
+            {{- $lsenabled := (or (not site.Params.disableThemeToggle) (and (not site.Params.disableLangToggle) (hugo.IsMultilingual))) }}
+            {{- if $lsenabled }}
+            <div class="logo-switches">
+                {{- if (not site.Params.disableThemeToggle) }}
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="Theme: Auto (Alt + T)" aria-label="Toggle theme mode">
+                    <svg class="theme-icon" xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+                        <defs>
+                            <mask id="theme-auto-mask">
+                                <rect x="0" y="0" width="24" height="24" fill="white"></rect>
+                                <rect class="icon-auto-cutout" x="0" y="12.5" width="11" height="11.5" rx="2.5" fill="black"></rect>
+                            </mask>
+                        </defs>
+                        <g mask="url(#theme-auto-mask)">
+                            <g class="icon-sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </g>
+                            <g class="icon-moon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </g>
+                        </g>
+                        <g class="icon-auto-badge">
+                            <path d="M1.8 22.5 L5.2 14.3 L8.6 22.5 M3 19.8 L7.4 19.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </g>
+                    </svg>
+                </button>
+                <button id="palette-toggle" class="palette-toggle" accesskey="p" title="Color palette (Alt + P)" aria-label="Cycle color palette">
+                    <svg class="palette-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+                        <defs>
+                            <clipPath id="palette-swatch-clip">
+                                <rect x="1.5" y="1.5" width="19" height="19" rx="3.75"></rect>
+                            </clipPath>
+                        </defs>
+                        <g clip-path="url(#palette-swatch-clip)">
+                            <rect x="1" y="1" width="7.5" height="20" fill="var(--swatch-1)"></rect>
+                            <rect x="8" y="1" width="6.5" height="20" fill="var(--swatch-2)"></rect>
+                            <rect x="14" y="1" width="7" height="20" fill="var(--swatch-3)"></rect>
+                            <g class="palette-cb-label palette-cb-protan" fill="none" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3.6 18.4 V13.8 H5.3 C6.1 13.8 6.4 14.3 6.4 15.0 C6.4 15.7 6.1 16.2 5.3 16.2 H3.6" stroke="var(--primary)"></path>
+                                <path d="M9.6 18.4 V13.8 H11.3 C12.1 13.8 12.4 14.3 12.4 15.0 C12.4 15.7 12.1 16.2 11.3 16.2 H9.6 M11.2 16.2 L12.4 18.4" stroke="var(--on-accent)"></path>
+                                <rect x="15.6" y="13.8" width="2.8" height="4.6" rx="1.4" stroke="var(--on-accent-2)"></rect>
+                            </g>
+                            <g class="palette-cb-label palette-cb-deutan" fill="none" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3.6 13.8 V18.4 H4.9 C5.9 18.4 6.4 17.6 6.4 16.1 C6.4 14.6 5.9 13.8 4.9 13.8 Z" stroke="var(--primary)"></path>
+                                <path d="M12.3 13.8 H9.7 V18.4 H12.3 M9.7 16.1 H11.8" stroke="var(--on-accent)"></path>
+                                <path d="M15.6 13.8 V17.0 C15.6 17.9 16.2 18.4 17.0 18.4 C17.8 18.4 18.4 17.9 18.4 17.0 V13.8" stroke="var(--on-accent-2)"></path>
+                            </g>
+                            <g class="palette-cb-label palette-cb-tritan" fill="none" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3.5 13.8 H6.5 M5.0 13.8 V18.4" stroke="var(--primary)"></path>
+                                <path d="M9.6 18.4 V13.8 H11.3 C12.1 13.8 12.4 14.3 12.4 15.0 C12.4 15.7 12.1 16.2 11.3 16.2 H9.6 M11.2 16.2 L12.4 18.4" stroke="var(--on-accent)"></path>
+                                <path d="M15.9 13.8 H18.1 M17.0 13.8 V18.4 M15.9 18.4 H18.1" stroke="var(--on-accent-2)"></path>
+                            </g>
+                        </g>
+                        <rect x="1.25" y="1.25" width="19.5" height="19.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+                    </svg>
+                </button>
+                {{- end }}
+
+                {{- if (not site.Params.disableLangToggle) }}
+                    {{- $lang := .Lang}}
+                    {{- with site.Home.Translations }}
+                    {{- $separator := or $label_text (not site.Params.disableThemeToggle)}}
+                    {{- if $separator }}<span class="nav-sep">|</span>{{ end }}
+                    <ul class="lang-menu">
+                        {{- range . -}}
+                        {{- if ne $lang .Lang }}
+                        <li>
+                            <a href="{{- .Permalink -}}" title="{{ .Language.Params.languageAltTitle | default (.Language.Label | emojify) | default (.Lang | title) }}"
+                                aria-label="{{ .Language.Label | default (.Lang | title) }}">
+                                {{- if (and site.Params.displayFullLangName (.Language.Label)) }}
+                                {{- .Language.Label | emojify -}}
+                                {{- else }}
+                                {{- .Lang | title -}}
+                                {{- end -}}
+                            </a>
+                        </li>
+                        {{- end -}}
+                        {{- end}}
+                    </ul>
+                    {{- end }}
+                {{- end }}
+            </div>
+            {{- end }}
+        </div>
+        {{- $page_url:= .Permalink | absLangURL }}
+        <ul id="menu" class="menu">
+            {{- range site.Menus.main }}
+            {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | absLangURL }}
+            {{- $is_search := eq (site.GetPage .KeyName).Layout `search` }}
+            <li>
+                <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
+                {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}>
+                    <span {{- if eq $menu_item_url $page_url }} class="active" {{- end }}>
+                        {{- .Pre }}
+                        {{- .Name -}}
+                        {{ .Post -}}
+                    </span>
+                    {{- if (strings.Contains .URL "://") }}&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                    {{- end }}
+                </a>
+            </li>
+            {{- end }}
+        </ul>
+    </nav>
+</header>

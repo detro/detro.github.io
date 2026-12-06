@@ -1,0 +1,127 @@
+{{- if (not site.Params.disableThemeToggle) }}
+<script>
+    (function () {
+        var html = document.documentElement;
+        var themeToggle = document.getElementById("theme-toggle");
+        var paletteToggle = document.getElementById("palette-toggle");
+        var mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+        var MODES = ["light", "dark", "auto"];
+        var PALETTES = [
+            { id: "default", name: "PaperMod Default" },
+            { id: "butterbeer-slate", name: "Butterbeer & Slate" },
+            { id: "terracotta-teal", name: "Terracotta & Teal" },
+            { id: "cobalt-marigold", name: "Cobalt & Marigold" },
+            { id: "forest-copper", name: "Forest & Copper" },
+            { id: "espresso-sage", name: "Espresso & Sage" },
+            { id: "indigo-coral", name: "Indigo & Coral" },
+            { id: "burgundy-olive", name: "Burgundy & Olive" },
+            { id: "teal-amber", name: "Teal & Amber" },
+            { id: "plum-ochre", name: "Plum & Ochre" },
+            { id: "fjord-rust", name: "Fjord & Rust" },
+            { id: "cb-protan", name: "Protan (PRO)" },
+            { id: "cb-deutan", name: "Deutan (DEU)" },
+            { id: "cb-tritan", name: "Tritan (TRI)" }
+        ];
+
+        function resolveTheme(mode) {
+            if (mode === "light" || mode === "dark") {
+                return mode;
+            }
+            return mediaQuery.matches ? "dark" : "light";
+        }
+
+        function cap(text) {
+            return text.charAt(0).toUpperCase() + text.slice(1);
+        }
+
+        function updateThemeLabel(mode, resolved) {
+            if (!themeToggle) {
+                return;
+            }
+            var nextMode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+            var currentDesc = mode === "auto" ? "Auto (" + cap(resolved) + ")" : cap(mode);
+            var label = "Theme: " + currentDesc + " (next: " + cap(nextMode) + ")";
+            themeToggle.title = label + " (Alt + T)";
+            themeToggle.setAttribute("aria-label", label);
+        }
+
+        function applyThemeMode(mode, persist) {
+            var resolved = resolveTheme(mode);
+            html.dataset.themeMode = mode;
+            html.dataset.theme = resolved;
+            if (persist) {
+                try {
+                    localStorage.setItem("pref-theme", mode);
+                } catch (e) {}
+            }
+            updateThemeLabel(mode, resolved);
+        }
+
+        var currentMode = MODES.indexOf(html.dataset.themeMode) >= 0 ? html.dataset.themeMode : "auto";
+        applyThemeMode(currentMode, false);
+
+        if (themeToggle) {
+            themeToggle.addEventListener("click", function (event) {
+                event.stopImmediatePropagation();
+                var active = MODES.indexOf(html.dataset.themeMode) >= 0 ? html.dataset.themeMode : "auto";
+                var next = MODES[(MODES.indexOf(active) + 1) % MODES.length];
+                applyThemeMode(next, true);
+            });
+        }
+
+        var onSystemThemeChange = function () {
+            if (html.dataset.themeMode === "auto") {
+                applyThemeMode("auto", false);
+            }
+        };
+        if (mediaQuery.addEventListener) {
+            mediaQuery.addEventListener("change", onSystemThemeChange);
+        } else if (mediaQuery.addListener) {
+            mediaQuery.addListener(onSystemThemeChange);
+        }
+
+        function getPaletteIndex(id) {
+            for (var i = 0; i < PALETTES.length; i++) {
+                if (PALETTES[i].id === id) {
+                    return i;
+                }
+            }
+            return 0;
+        }
+
+        function updatePaletteLabel(index) {
+            if (!paletteToggle) {
+                return;
+            }
+            var current = PALETTES[index];
+            var next = PALETTES[(index + 1) % PALETTES.length];
+            var label = "Palette: " + current.name + " (next: " + next.name + ")";
+            paletteToggle.title = label + " (Alt + P)";
+            paletteToggle.setAttribute("aria-label", label);
+        }
+
+        function applyPalette(index, persist) {
+            var normalized = ((index % PALETTES.length) + PALETTES.length) % PALETTES.length;
+            var palette = PALETTES[normalized];
+            html.dataset.palette = palette.id;
+            if (persist) {
+                try {
+                    localStorage.setItem("pref-palette", palette.id);
+                } catch (e) {}
+            }
+            updatePaletteLabel(normalized);
+        }
+
+        var currentPaletteIndex = getPaletteIndex(html.dataset.palette);
+        applyPalette(currentPaletteIndex, false);
+
+        if (paletteToggle) {
+            paletteToggle.addEventListener("click", function () {
+                var idx = getPaletteIndex(html.dataset.palette);
+                applyPalette(idx + 1, true);
+            });
+        }
+    })();
+</script>
+{{- end }}
